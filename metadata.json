@@ -1,0 +1,6 @@
+{
+  "name": "Mark Pardillo Portfolio",
+  "description": "Cinematic dark-theme portfolio for a professional Video Editor, Photo Editor, and Graphic Designer, featuring an interactive physics-based ID badge.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
