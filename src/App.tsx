@@ -249,6 +249,18 @@ function IDBadge() {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'video' | 'graphics'>('video');
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  React.useEffect(() => {
+    const updateMousePosition = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+
+    window.addEventListener('mousemove', updateMousePosition);
+    return () => {
+      window.removeEventListener('mousemove', updateMousePosition);
+    };
+  }, []);
 
   const { scrollY } = useScroll();
   const heroTextLeftY = useTransform(scrollY, [0, 1000], [0, 300]);
@@ -262,14 +274,55 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-white font-sans selection:bg-white selection:text-black">
-      {/* Background Grid */}
+      {/* Custom Cursor */}
+      <motion.div
+        className="hidden md:block fixed top-0 left-0 w-8 h-8 rounded-full border border-white mix-blend-difference pointer-events-none z-[9999]"
+        animate={{
+          x: mousePosition.x - 16,
+          y: mousePosition.y - 16,
+        }}
+        transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.5 }}
+      />
+      <motion.div
+        className="hidden md:block fixed top-0 left-0 w-2 h-2 bg-white rounded-full mix-blend-difference pointer-events-none z-[9999]"
+        animate={{
+          x: mousePosition.x - 4,
+          y: mousePosition.y - 4,
+        }}
+        transition={{ type: "spring", stiffness: 500, damping: 28, mass: 0.1 }}
+      />
+
+      {/* Background Grid & Particles */}
       <div className="fixed inset-0 z-[-1] bg-black bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:40px_40px]" />
+      <div className="fixed inset-0 z-[-1] pointer-events-none opacity-20">
+        {[...Array(20)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute bg-white rounded-full"
+            style={{
+              width: Math.random() * 3 + 1,
+              height: Math.random() * 3 + 1,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+            }}
+            animate={{
+              y: [0, -100, 0],
+              opacity: [0, 0.5, 0],
+            }}
+            transition={{
+              duration: Math.random() * 10 + 10,
+              repeat: Infinity,
+              ease: "linear",
+            }}
+          />
+        ))}
+      </div>
 
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 bg-black/40 backdrop-blur-md border-b border-white/5">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="font-mono text-sm tracking-widest font-bold">M.PARDILLO</div>
-          <div className="flex gap-8 font-mono text-xs tracking-wider">
+          <div className="font-mono text-[10px] sm:text-sm tracking-widest font-bold">M.PARDILLO</div>
+          <div className="flex gap-4 sm:gap-8 font-mono text-[9px] sm:text-xs tracking-wider">
             <button onClick={() => scrollTo('hero')} className="hover:text-white text-zinc-400 transition-colors uppercase">Home</button>
             <button onClick={() => scrollTo('about')} className="hover:text-white text-zinc-400 transition-colors uppercase">About</button>
             <button onClick={() => scrollTo('portfolio')} className="hover:text-white text-zinc-400 transition-colors uppercase">Portfolio</button>
@@ -286,7 +339,7 @@ export default function App() {
           transition={{ duration: 1.2, ease: "easeOut" }} 
           className="absolute top-[20%] left-6 md:left-24 z-0 pointer-events-none"
         >
-          <h2 className="text-[100px] md:text-[200px] font-black tracking-tighter leading-none stroke-text">EDITOR</h2>
+          <h2 className="text-[20vw] sm:text-[100px] md:text-[200px] font-black tracking-tighter leading-none stroke-text">EDITOR</h2>
         </motion.div>
         <motion.div 
           initial={{ x: 150, opacity: 0 }} 
@@ -295,7 +348,7 @@ export default function App() {
           transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }} 
           className="absolute bottom-[20%] right-6 md:right-24 z-0 text-right pointer-events-none"
         >
-          <h2 className="text-[100px] md:text-[200px] font-black tracking-tighter leading-none stroke-text">DESIGN</h2>
+          <h2 className="text-[20vw] sm:text-[100px] md:text-[200px] font-black tracking-tighter leading-none stroke-text">DESIGN</h2>
         </motion.div>
         
         <motion.div 
@@ -522,6 +575,43 @@ export default function App() {
                 </div>
               </motion.div>
             ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Skills Marquee Section */}
+      <section className="py-20 overflow-hidden border-t border-white/5 bg-zinc-950/50">
+        <div className="relative flex flex-col relative w-full overflow-hidden">
+          <motion.div 
+            className="whitespace-nowrap flex font-black"
+            animate={{ x: ["0%", "-50%"] }}
+            transition={{ repeat: Infinity, ease: "linear", duration: 30 }}
+          >
+             <span className="text-8xl md:text-[120px] tracking-tighter text-transparent stroke-text opacity-50 px-8">
+               PREMIERE PRO • DAVINCI RESOLVE • PHOTOSHOP • ILLUSTRATOR • AFTER EFFECTS • LIGHTROOM • PREMIERE PRO • DAVINCI RESOLVE • PHOTOSHOP • ILLUSTRATOR • AFTER EFFECTS • LIGHTROOM • 
+             </span>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-32 px-6 border-t border-white/5 relative overflow-hidden bg-zinc-950">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.05)_0%,rgba(0,0,0,0)_100%)]"></div>
+        <div className="max-w-4xl mx-auto text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
+            <h2 className="text-5xl md:text-8xl font-sans font-bold tracking-tighter mb-6">Let's Work<br/>Together.</h2>
+            <p className="text-zinc-400 text-lg md:text-xl font-light max-w-2xl mx-auto mb-12">
+              Ready to bring your vision to life? Reach out for collaborations, inquiries, or just to say hello. I'm always open to discussing new projects.
+            </p>
+            <a href="mailto:pmarkwelly@gmail.com" className="inline-flex items-center gap-2 sm:gap-4 bg-white text-black px-4 sm:px-8 py-3 sm:py-4 rounded-full font-bold uppercase tracking-normal sm:tracking-widest hover:bg-zinc-200 transition-colors transform hover:scale-105 active:scale-95 duration-200 text-xs sm:text-base">
+              <Mail className="w-5 h-5" />
+              pmarkwelly@gmail.com
+            </a>
           </motion.div>
         </div>
       </section>
